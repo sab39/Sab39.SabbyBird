@@ -6,11 +6,13 @@ using Microsoft.AspNetCore.Components;
 namespace Sab39.SabbyBird.UI.BlazorSVG;
 
 /// <summary>
-/// A readout over the top of the game, for working out why every pipe gap lands at the same height.
+/// A readout over the top of the game: where the pipe gaps are coming from, and what the pipes on
+/// screen actually are.
 /// </summary>
 /// <remarks>
-/// Scaffolding, not a feature - it goes when the bug does. Three things are on screen so that the
-/// answer is which of them disagrees with the others:
+/// Three things, chosen so that a disagreement between them localises a fault rather than merely
+/// reporting one. Reading down the panel walks the pipeline from the random draw to the screen, and
+/// the first line that stops varying is where to look:
 ///
 /// - two freshly drawn random numbers, redrawn every frame. If these hold still, randomness itself
 ///   is what is broken, and nothing else on the panel matters.
@@ -18,6 +20,9 @@ namespace Sab39.SabbyBird.UI.BlazorSVG;
 ///   screen do not, the gaps are being picked correctly and something downstream is losing them.
 /// - the live pipes' own geometry, straight off the game objects. If this varies too, then what is
 ///   wrong is the rendering rather than the game.
+///
+/// It re-renders every tick, which is the one thing on screen that does. Nothing else here should
+/// grow that habit.
 /// </remarks>
 public sealed partial class DiagnosticsView : SubscribingViewBase<SabbyBirdSession>
 {

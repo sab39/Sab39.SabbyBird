@@ -83,8 +83,9 @@ public sealed class PipeScrollEffect(float speed, float spacing) : GameEffectBas
     /// put the centre.
     /// </summary>
     /// <remarks>
-    /// Scaffolding for the gaps all landing at the same height, not something the game needs. It
-    /// goes when the bug does.
+    /// Formatted here rather than kept as numbers, because the only consumer is a readout. The
+    /// sample is worth carrying alongside the centre it produced: the two together say whether a
+    /// run of similar gaps came from the draw or from what was done with it.
     /// </remarks>
     public IReadOnlyList<string> SpawnLog => this.spawnLog;
 

@@ -1,7 +1,6 @@
 @* tabindex is what lets the container hold focus, which is what makes the key handlers reachable
    at all. *@
 <div class="sabbybird-container" @ref="containerDiv" @onkeydown="OnKeyDown" @onkeyup="OnKeyUp" tabindex="0">
-    @* Scaffolding for the pipe-gap bug; it goes when that does. *@
     <DiagnosticsView Session="session" />
 
     <div class="sabbybird-game-container">
