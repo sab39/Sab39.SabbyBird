@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.11" />
+  </ItemGroup>
+
+  <!--
+    Straight to the Engine project, where Sporbits goes through its own UI project. SabbyBird
+    deliberately has neither a .Core nor a plain .UI - whether those layers pull their weight is an
+    open question, and going without them here is how it gets answered.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Sab39.SabbyBird.Engine\Sab39.SabbyBird.Engine.csproj" />
+    <ProjectReference Include="..\..\Sab39.Sabric\Sab39.Sabric.UI.BlazorSVG\Sab39.Sabric.UI.BlazorSVG.csproj" />
+  </ItemGroup>
+
+</Project>

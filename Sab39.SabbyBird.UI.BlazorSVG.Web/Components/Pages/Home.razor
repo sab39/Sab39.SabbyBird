@@ -1,0 +1,7 @@
+@page "/"
+
+<PageTitle>SabbyBird</PageTitle>
+
+@* Prerendering is off: the game loop only means anything in the browser, and
+   rendering a frame-zero snapshot on the server just flashes stale numbers. *@
+<SabbyBirdShell @rendermode="new InteractiveWebAssemblyRenderMode(prerender: false)" />

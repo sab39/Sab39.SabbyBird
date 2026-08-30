@@ -1,0 +1,6 @@
+@inherits SabbyBirdViewBase<Bird>
+
+@* An emoji rather than a drawing, entirely for the whimsy of it. The font size is the bird's own
+   height, so the glyph is as big as the rectangle the engine collides with - near enough, anyway;
+   an emoji does not fill its em box exactly and nothing here depends on it doing so. *@
+<text class="bird" x="@CentreX" y="@CentreY" font-size="@Height">🐔</text>

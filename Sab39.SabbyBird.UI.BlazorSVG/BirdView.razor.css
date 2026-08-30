@@ -1,0 +1,6 @@
+/* Text is placed by its baseline and its start; these two put the glyph's middle on x/y instead,
+   which is where a game object's position is. */
+.bird {
+    text-anchor: middle;
+    dominant-baseline: central;
+}

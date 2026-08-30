@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Sab39.Sabric\Sab39.Sabric.Engine\Sab39.Sabric.Engine.csproj" />
+    <ProjectReference Include="..\..\Sab39.Sabric\Sab39.Sabric.Engine.Rectro\Sab39.Sabric.Engine.Rectro.csproj" />
+  </ItemGroup>
+
+  <!-- Writes the Accept override into every concrete game object declared here. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Sab39.Sabric\Sab39.Sabric.CodeGen\Sab39.Sabric.CodeGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

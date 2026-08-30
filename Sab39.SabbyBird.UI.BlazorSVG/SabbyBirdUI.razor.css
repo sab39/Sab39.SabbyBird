@@ -1,0 +1,20 @@
+/* The colour behind everything that isn't the sky belongs to the shell, which is on screen in
+   every state. */
+.sabbybird-container {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    margin: 0;
+}
+
+.sabbybird-game-container {
+    display: flex;
+    justify-content: center;
+}
+
+svg {
+    max-height: 100vh;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: lightskyblue;
+}
