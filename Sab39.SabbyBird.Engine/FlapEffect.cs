@@ -8,9 +8,15 @@ namespace Sab39.SabbyBird.Engine;
 /// <summary>
 /// Throws the bird upwards each time the player asks it to go up.
 /// </summary>
-public sealed class FlapEffect(GameObjectBase target, float speed) : InputEffectBase
+public sealed class FlapEffect(GameObjectBase target, PlayerInput input, float speed) : GameEffectBase
 {
     public GameObjectBase Target { get; } = target;
+
+    /// <remarks>
+    /// Handed the input rather than being a kind of input, so that the space owns it and this is
+    /// just one of the things reading it.
+    /// </remarks>
+    public PlayerInput Input { get; } = input;
 
     /// <summary>
     /// How fast a flap leaves the bird going up, in world units per second.
@@ -25,7 +31,7 @@ public sealed class FlapEffect(GameObjectBase target, float speed) : InputEffect
 
     public override void Update(long delta, IEffectContext context)
     {
-        var flapping = MovementDirection.Y < 0;
+        var flapping = Input.MovementDirection.Y < 0;
 
         if (flapping && !this.wasFlapping)
         {

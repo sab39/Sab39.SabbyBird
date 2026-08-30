@@ -25,10 +25,13 @@ public sealed class SabbyBirdSpace(GameSessionBase session) : RectroSpace(sessio
     public GravityEffect Gravity => field ??= new(Bird, 160);
 
     /// <remarks>
-    /// Held as a property so the UI has something to hand an input source to, the same way Sporbits
-    /// reaches its player controller.
+    /// Held by the space rather than by the effect that reads it, so that the UI has somewhere to
+    /// hand a source that isn't inside an effect - and so that more than one effect could read the
+    /// same input if a game ever wanted that.
     /// </remarks>
-    public FlapEffect Flap => field ??= new(Bird, 60);
+    public PlayerInput Input => field ??= new();
+
+    public FlapEffect Flap => field ??= new(Bird, Input, 60);
 
     public PipeScrollEffect Pipes => field ??= new(speed: 45, spacing: 90);
 

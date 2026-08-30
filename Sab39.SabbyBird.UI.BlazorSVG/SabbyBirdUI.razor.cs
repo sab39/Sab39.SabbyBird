@@ -41,7 +41,7 @@ public sealed partial class SabbyBirdUI : IDisposable
         this.session.Init();
 
         KeyboardInputSource keyboard = new(this.pressedKeys.Keys, ("Space", Vector2.North), ("ArrowUp", Vector2.North));
-        this.session.CurrentSpace.Flap.AddInputSource(keyboard);
+        this.session.CurrentSpace.Input.AddInputSource(keyboard);
     }
 
     /// <remarks>
