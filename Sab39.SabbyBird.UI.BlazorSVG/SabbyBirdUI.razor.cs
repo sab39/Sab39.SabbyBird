@@ -1,21 +1,25 @@
+using System.Numerics;
+
+using Sab39.Sabric.Core;
 using Sab39.Sabric.UI.BlazorSVG;
 using Sab39.SabbyBird.Engine;
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace Sab39.SabbyBird.UI.BlazorSVG;
 
 /// <summary>
-/// One game of SabbyBird: the session it runs, the loop that ticks it, and the SVG it draws into.
+/// One game of SabbyBird: the session it runs, the loop that ticks it, the keys it reads, and the
+/// SVG it draws into.
 /// </summary>
-/// <remarks>
-/// There is no input handling here yet, and no focus taken, because there is nothing to press: the
-/// flap is an effect and effects do not exist. What holds focus while a game is on screen is the
-/// shell's business until that changes.
-/// </remarks>
 public sealed partial class SabbyBirdUI : IDisposable
 {
+    private ElementReference containerDiv;
+
     private readonly SabbyBirdSession session = new();
+
+    private readonly PressedKeys pressedKeys = new();
 
     /// <summary>
     /// Raised once, when the game ends. The tick loop stops in the same breath, so what stays on
@@ -28,12 +32,24 @@ public sealed partial class SabbyBirdUI : IDisposable
     public float ViewWidth => SabbyBirdSpace.WorldSize.X;
     public float ViewHeight => SabbyBirdSpace.WorldSize.Y;
 
-    protected override void OnInitialized() => this.session.Init();
+    /// <remarks>
+    /// Up is the whole of the input: a flap is the only thing the player can do, and the effect
+    /// edge-triggers on the direction rather than on any particular key.
+    /// </remarks>
+    protected override void OnInitialized()
+    {
+        this.session.Init();
+
+        KeyboardInputSource keyboard = new(this.pressedKeys.Keys, ("Space", Vector2.North), ("ArrowUp", Vector2.North));
+        this.session.CurrentSpace.Flap.AddInputSource(keyboard);
+    }
 
     /// <remarks>
     /// The root renders once and then holds still. Everything that changes is a child component
     /// that invalidates itself off its own change event - the object list included, which is why
-    /// this can be a flat false rather than something that has to notice a spawn.
+    /// this can be a flat false rather than something that has to notice a spawn. What it suppresses
+    /// is the render Blazor raises automatically after the key handlers below, which would otherwise
+    /// take the whole tree down with it at the OS key-repeat rate.
     /// </remarks>
     protected override bool ShouldRender() => false;
 
@@ -41,8 +57,15 @@ public sealed partial class SabbyBirdUI : IDisposable
     {
         await base.OnAfterRenderAsync(firstRender);
 
-        if (firstRender) ScheduleGameTick();
+        if (firstRender)
+        {
+            await this.containerDiv.FocusAsync();
+            ScheduleGameTick();
+        }
     }
+
+    private void OnKeyDown(KeyboardEventArgs args) => this.pressedKeys.Add(args.Code);
+    private void OnKeyUp(KeyboardEventArgs args) => this.pressedKeys.Remove(args.Code);
 
     private void ScheduleGameTick()
     {

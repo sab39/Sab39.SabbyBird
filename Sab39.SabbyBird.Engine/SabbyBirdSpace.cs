@@ -6,12 +6,9 @@ using Sab39.Sabric.Engine.Rectro;
 namespace Sab39.SabbyBird.Engine;
 
 /// <summary>
-/// The space a game of SabbyBird is played in: the bird, and the pipes it has to get through.
+/// The space a game of SabbyBird is played in: the bird, the pipes it has to get through, and the
+/// effects that make all of it move.
 /// </summary>
-/// <remarks>
-/// Nothing in here moves. Falling, flapping and scrolling are all effects, and effects do not exist
-/// yet - see the Sabric repo's Docs/WIP/effects-and-rectro.md.
-/// </remarks>
 public sealed class SabbyBirdSpace(GameSessionBase session) : RectroSpace(session)
 {
     /// <summary>
@@ -25,6 +22,16 @@ public sealed class SabbyBirdSpace(GameSessionBase session) : RectroSpace(sessio
 
     public Bird Bird => field ??= new() { Position = new(50, WorldSize.Y / 2), Size = new(10, 10) };
 
+    public GravityEffect Gravity => field ??= new(Bird, 160);
+
+    /// <remarks>
+    /// Held as a property so the UI has something to hand an input source to, the same way Sporbits
+    /// reaches its player controller.
+    /// </remarks>
+    public FlapEffect Flap => field ??= new(Bird, 60);
+
+    public PipeScrollEffect Pipes => field ??= new(speed: 45, spacing: 90);
+
     /// <summary>
     /// Fills the space with what a game of SabbyBird starts with.
     /// </summary>
@@ -32,50 +39,41 @@ public sealed class SabbyBirdSpace(GameSessionBase session) : RectroSpace(sessio
     /// Standing in for a level, as Sporbits' Populate does. This is the one place that decides what
     /// is in the space, and where the level machinery attaches once there is any - see the open
     /// questions in the Sabric repo's Docs/architecture.md.
+    ///
+    /// No pipes: there is no such thing as the pipes a game starts with, only the stream of them
+    /// PipeScrollEffect keeps up. Effects first, so nothing that attaches can find one missing.
     /// </remarks>
     public void Populate()
     {
+        AddEffect(Gravity);
+        AddEffect(Flap);
+        AddEffect(Pipes);
+
         Add(Bird);
-
-        AddPipes(110, 60);
-        AddPipes(170, 95);
     }
 
-    private const float PipeWidth = 22;
-    private const float GapHeight = 55;
-
     /// <summary>
-    /// A pipe down from the ceiling and a pipe up from the floor at <paramref name="x"/>, with a
-    /// gap around <paramref name="gapCentre"/> for the bird to get through.
+    /// True once the bird has hit something or left the world.
     /// </summary>
-    private void AddPipes(float x, float gapCentre)
+    public bool IsOver { get; private set; }
+
+    /// <remarks>
+    /// Anything the bird touches is fatal, because a pipe is the only thing there is to touch.
+    /// </remarks>
+    protected override void OnCollision(CollisionInfo collision)
     {
-        Add(NewPipe(x, 0, gapCentre - (GapHeight / 2)));
-        Add(NewPipe(x, gapCentre + (GapHeight / 2), WorldSize.Y));
+        if (collision.Involves(Bird)) IsOver = true;
     }
 
     /// <remarks>
-    /// Kinematic: a pipe is going to move once there is something to move it, and it is never to be
-    /// shoved aside by the bird hitting it. Static would look identical while nothing moves and be
-    /// the wrong thing to have said.
+    /// The floor and the ceiling are checked rather than built, because a rectangle the bird stops
+    /// dead against is not what either of them is: leaving through the top of the world has to be
+    /// fatal too, or flying over the pipes is a way of never losing.
     /// </remarks>
-    private static Pipe NewPipe(float x, float top, float bottom)
-        => new()
-        {
-            BodyType = RectroBodyType.Kinematic,
-            Position = new(x, (top + bottom) / 2),
-            Size = new(PipeWidth, bottom - top),
-        };
+    protected override void OnAdvance(long delta)
+    {
+        base.OnAdvance(delta);
 
-    /// <summary>
-    /// True once the game has been running for <see cref="TimeLimitMillis"/>.
-    /// </summary>
-    /// <remarks>
-    /// A stand-in for losing, and the only thing that happens in SabbyBird at all right now: with
-    /// nothing moving there is no collision to lose to. It is here so the start / game over loop
-    /// has something to end on.
-    /// </remarks>
-    public bool IsOver => Session.TotalMillis >= TimeLimitMillis;
-
-    private const long TimeLimitMillis = 10_000;
+        if (Bird.Min.Y < 0 || Bird.Max.Y > WorldSize.Y) IsOver = true;
+    }
 }

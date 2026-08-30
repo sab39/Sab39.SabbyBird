@@ -26,9 +26,8 @@ public sealed partial class SabbyBirdShell
     /// </summary>
     /// <remarks>
     /// Handed to the stylesheet as a custom property rather than written out in both places. The
-    /// two have to agree, and the gate is not decoration: once there is a flap key, crashing while
-    /// holding it will be the normal way to lose, and key repeat would dismiss the notice before it
-    /// had finished appearing.
+    /// two have to agree, and the gate is not decoration: crashing while holding the flap key is a
+    /// normal way to lose, and key repeat would dismiss the notice before it had finished appearing.
     /// </remarks>
     private const int FadeMillis = 1000;
 
@@ -59,7 +58,8 @@ public sealed partial class SabbyBirdShell
 
     /// <remarks>
     /// Focus is moved by hand into every state that reads the keyboard from an element of its own.
-    /// Playing is left alone because nothing in a game of SabbyBird wants the keys yet.
+    /// Playing is left out because SabbyBirdUI takes focus itself when it first renders, which is
+    /// the same moment a game starts.
     /// </remarks>
     private bool needsFocus = true;
 
