@@ -1,3 +1,4 @@
+using Sab39.Sabric.UI;
 using Sab39.Sabric.UI.BlazorSVG;
 using Sab39.SabbyBird.Engine;
 
@@ -21,21 +22,32 @@ namespace Sab39.SabbyBird.UI.BlazorSVG;
 /// - the live pipes' own geometry, straight off the game objects. If this varies too, then what is
 ///   wrong is the rendering rather than the game.
 ///
-/// It re-renders every tick, which is the one thing on screen that does. Nothing else here should
+/// It re-renders every frame, which is the one thing on screen that does. Nothing else here should
 /// grow that habit.
+///
+/// Every frame rather than every tick, which is what it used to be: a tick is 4ms, so watching the
+/// session directly would redraw this a couple of hundred times a second to show a reading nobody
+/// can follow at a quarter of that.
 /// </remarks>
-public sealed partial class DiagnosticsView : SubscribingViewBase<SabbyBirdSession>
+public sealed partial class DiagnosticsView : SubscribingViewBase<FrameTracker>
 {
     [Parameter]
     [EditorRequired]
     public SabbyBirdSession Session { get; set; } = default!;
 
-    protected override SabbyBirdSession? Source => Session;
+    /// <summary>
+    /// What says when to redraw. Nothing is read off it - the numbers all come from the session.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public FrameTracker Tracker { get; set; } = default!;
 
-    protected override void Subscribe(SabbyBirdSession source) => source.Ticked += HandleTicked;
-    protected override void Unsubscribe(SabbyBirdSession source) => source.Ticked -= HandleTicked;
+    protected override FrameTracker? Source => Tracker;
 
-    private void HandleTicked(object? sender, EventArgs args) => Invalidate();
+    protected override void Subscribe(FrameTracker source) => source.Framed += HandleFramed;
+    protected override void Unsubscribe(FrameTracker source) => source.Framed -= HandleFramed;
+
+    private void HandleFramed(object? sender, EventArgs args) => Invalidate();
 
     public string Text
     {

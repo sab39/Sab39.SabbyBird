@@ -5,7 +5,6 @@ using Sab39.Sabric.UI.BlazorSVG;
 using Sab39.SabbyBird.Engine;
 
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
 
 namespace Sab39.SabbyBird.UI.BlazorSVG;
 
@@ -13,16 +12,16 @@ namespace Sab39.SabbyBird.UI.BlazorSVG;
 /// One game of SabbyBird: the session it runs, the loop that ticks it, the keys it reads, and the
 /// SVG it draws into.
 /// </summary>
-public sealed partial class SabbyBirdUI : IDisposable
+/// <remarks>
+/// The clock, tracker and driver the base brings with it are wildly more machinery than a game this
+/// simple needs, and that is the point of them being here: SabbyBird is the small game the
+/// framework's ideas get tried in, so it runs the same loop Sporbits does rather than a simpler one
+/// of its own.
+/// </remarks>
+public sealed partial class SabbyBirdUI : GameUIBase<SabbyBirdSession>
 {
-    private ElementReference containerDiv;
-
-    private readonly SabbyBirdSession session = new();
-
-    private readonly PressedKeys pressedKeys = new();
-
     /// <summary>
-    /// Raised once, when the game ends. The tick loop stops in the same breath, so what stays on
+    /// Raised once, when the game ends. The clock stops in the same breath, so what stays on
     /// screen is the frame the game ended on.
     /// </summary>
     [Parameter]
@@ -32,69 +31,23 @@ public sealed partial class SabbyBirdUI : IDisposable
     public float ViewWidth => SabbyBirdSpace.WorldSize.X;
     public float ViewHeight => SabbyBirdSpace.WorldSize.Y;
 
+    protected override SabbyBirdSession CreateSession() => new();
+
+    protected override bool IsGameOver => Session.IsOver;
+
+    // Nothing to await it with - this is a callback from a frame - and nothing left for this
+    // component to do once it has said so.
+    protected override void NotifyGameOver() => OnGameOver.InvokeAsync();
+
     /// <remarks>
     /// Up is the whole of the input: a flap is the only thing the player can do, and the effect
     /// edge-triggers on the direction rather than on any particular key.
     /// </remarks>
     protected override void OnInitialized()
     {
-        this.session.Init();
+        base.OnInitialized();
 
-        KeyboardInputSource keyboard = new(this.pressedKeys.Keys, ("Space", Vector2.North), ("ArrowUp", Vector2.North));
-        this.session.CurrentSpace.Input.AddInputSource(keyboard);
+        KeyboardInputSource keyboard = new(PressedKeys.Keys, ("Space", Vector2.North), ("ArrowUp", Vector2.North));
+        Session.CurrentSpace.Input.AddInputSource(keyboard);
     }
-
-    /// <remarks>
-    /// The root renders once and then holds still. Everything that changes is a child component
-    /// that invalidates itself off its own change event - the object list included, which is why
-    /// this can be a flat false rather than something that has to notice a spawn. What it suppresses
-    /// is the render Blazor raises automatically after the key handlers below, which would otherwise
-    /// take the whole tree down with it at the OS key-repeat rate.
-    /// </remarks>
-    protected override bool ShouldRender() => false;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-
-        if (firstRender)
-        {
-            await this.containerDiv.FocusAsync();
-            ScheduleGameTick();
-        }
-    }
-
-    private void OnKeyDown(KeyboardEventArgs args) => this.pressedKeys.Add(args.Code);
-    private void OnKeyUp(KeyboardEventArgs args) => this.pressedKeys.Remove(args.Code);
-
-    private void ScheduleGameTick()
-    {
-        if (this.isDisposed) return;
-
-        BrowserEnvironment.RequestAnimationFrame(TriggerGameTick);
-    }
-
-    private void TriggerGameTick(double tickStamp)
-    {
-        this.session.Tick((long)tickStamp);
-
-        if (this.session.IsOver)
-        {
-            // Nothing to await it with - the loop is driven by a void callback from JS - and
-            // nothing left for this component to do once it has said so.
-            OnGameOver.InvokeAsync();
-            return;
-        }
-
-        ScheduleGameTick();
-    }
-
-    private bool isDisposed;
-
-    /// <remarks>
-    /// A scheduled animation frame cannot be cancelled, so the loop is stopped by declining to
-    /// schedule the next one. Without this, a component torn down mid-game would go on ticking a
-    /// game nothing is rendering.
-    /// </remarks>
-    public void Dispose() => this.isDisposed = true;
 }
